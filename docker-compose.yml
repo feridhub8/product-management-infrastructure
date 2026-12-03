@@ -1,0 +1,4 @@
+name: product-management
+
+include:
+  - postgres/docker-compose.yml

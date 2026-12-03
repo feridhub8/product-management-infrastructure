@@ -1,0 +1,21 @@
+name: product-management
+
+include:
+  - ../docker-compose.yml
+
+services:
+  postgres-tests:
+    image: postgres:18.7
+    env_file: ../postgres/.env
+    entrypoint: ["sh", "/tests/test.sh"]
+    volumes:
+      - ./postgres:/tests:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - product-management_network
+
+networks:
+  product-management_network:
+    external: true
