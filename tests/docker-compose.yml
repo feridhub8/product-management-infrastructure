@@ -10,9 +10,12 @@ services:
     entrypoint: ["sh", "/tests/test.sh"]
     volumes:
       - ./postgres:/tests:ro
+      - ../postgres/init:/init:ro
     depends_on:
       postgres:
         condition: service_healthy
+      postgres-init:
+        condition: service_completed_successfully
     networks:
       - product-management_network
 

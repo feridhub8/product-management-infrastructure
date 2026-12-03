@@ -22,9 +22,24 @@ docker network create product-management_network
 
 Each tool folder has a `.env.example` that lists the keys the tool needs. Copy it to `.env` in the same folder and fill in the values. Never commit a `.env` file.
 
-- `postgres/.env`: `POSTGRES_USER` and `POSTGRES_PASSWORD` for the server's superuser.
+- `postgres/.env`:
+  - `POSTGRES_USER` and `POSTGRES_PASSWORD`: the server's superuser.
+  - `CATALOG_DB_PASSWORD` and `CATALOG_DEV_DB_PASSWORD`: the passwords of the `catalog` and `catalogDev` roles. ms-catalog uses the same values in its own `.env` and `.env.dev`.
 
-PostgreSQL applies these credentials only on its first start, when the data volume is empty. Changing them later has no effect until the volume is deleted.
+PostgreSQL applies the superuser credentials only on its first start, when the data volume is empty. Changing them later has no effect until the volume is deleted.
+
+## Service databases
+
+On every `docker compose up`, the one-shot `postgres-init` container runs after PostgreSQL is healthy. For each service it:
+- creates the databases `<service>` (prod) and `<service>Dev` (dev and local), if they are missing;
+- creates a login role with the same name as each database, if it is missing, and resets its password from `postgres/.env`.
+
+Each role can connect only to its own database. Existing databases and their data are kept.
+
+| Database | Role | Used by |
+|---|---|---|
+| `catalog` | `catalog` | ms-catalog in prod |
+| `catalogDev` | `catalogDev` | ms-catalog in dev and local |
 
 ## Run
 

@@ -16,6 +16,19 @@ services:
     networks:
       - product-management_network
 
+  postgres-init:
+    image: postgres:18.7
+    env_file: .env
+    command: ["sh", "/init/create-databases.sh"]
+    volumes:
+      - ./init:/init:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - product-management_network
+
 volumes:
   postgres_data:
 
